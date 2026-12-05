@@ -243,7 +243,20 @@ export function HangmanMark({ size = 20, ...rest }) {
   );
 }
 
+export function ReckonMark({ size = 20, ...rest }) {
+  // A dial with its hand set, and the reference it was read from.
+  return (
+    <svg {...base} width={size} height={size} {...rest}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 12h8.5" strokeDasharray="1.6 2" />
+      <path d="M12 12 16.6 6" strokeWidth="2" />
+      <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 export const GAME_MARKS = {
+  reckon: ReckonMark,
   picross: PicrossMark,
   codeword: CodewordMark,
   hangman: HangmanMark,
@@ -257,22 +270,6 @@ export const GAME_MARKS = {
   minesweeper: MinesweeperMark,
   backgammon: BackgammonMark,
 };
-
-export function Lamp({ size = 18, lit = false, ...rest }) {
-  // The board's work lamp: lit for the day paint, hooded for the night paint.
-  return (
-    <svg {...base} width={size} height={size} {...rest}>
-      {lit ? (
-        <>
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" />
-        </>
-      ) : (
-        <path d="M19 14.2A7.6 7.6 0 0 1 9.8 5 7.6 7.6 0 1 0 19 14.2Z" />
-      )}
-    </svg>
-  );
-}
 
 export function ArrowLeft({ size = 14, ...rest }) {
   return (

@@ -12,6 +12,7 @@ import { SudokuGrid } from "../games/sudoku/grid";
 import { PicrossGrid } from "../games/picross/grid";
 import { CodewordBoard } from "../games/codeword/board";
 import { HangmanStage } from "../games/hangman/stage";
+import { Dial } from "../games/reckon/tests";
 import { Board as TicTacToeBoard } from "../games/tictactoe/board";
 import {
   BACKGAMMON_PREVIEW,
@@ -174,6 +175,14 @@ export function GamePreview({ gameId }) {
     return (
       <Inert>
         <HangmanStage {...HANGMAN_PREVIEW} />
+      </Inert>
+    );
+  }
+
+  if (gameId === "reckon") {
+    return (
+      <Inert>
+        <Dial deg={58} target={47} />
       </Inert>
     );
   }

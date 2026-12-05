@@ -24,29 +24,18 @@ const display = Barlow_Semi_Condensed({
 export const metadata = {
   title: "BrainBox — the club board",
   description:
-    "Chess, sudoku and tic-tac-toe on one board that keeps your run, your bests and today's challenge.",
+    "Chess, sudoku and tic-tac-toe on one board that keeps your run and your bests.",
 };
 
 export const viewport = {
   themeColor: "#0c1725",
 };
 
-// Set the paint before the first frame so the board never flashes the wrong
-// coat. The old key is read once so a returning player keeps their choice.
-const PAINT_BOOT = `(function(){try{var p=localStorage.getItem('brainbox.paint')||localStorage.getItem('gamehub.paint');if(!p){p=window.matchMedia('(prefers-color-scheme: light)').matches?'day':'night';}document.documentElement.dataset.paint=p;}catch(e){document.documentElement.dataset.paint='night';}})();`;
-
 export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      data-paint="night"
-      // PAINT_BOOT below rewrites data-paint before React gets here, which is
-      // the whole point of it — so the mismatch it causes is not a warning.
-      suppressHydrationWarning
       className={`${text.variable} ${display.variable}`}>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: PAINT_BOOT }} />
-      </head>
       <body>
         <div className="board">
           <Rail />

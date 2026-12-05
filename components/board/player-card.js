@@ -8,6 +8,7 @@ import { Counter } from "./counter";
 import { Peg } from "./peg";
 import { Tag } from "./tag";
 import { GAME_MARKS } from "./icons";
+import { FORM, Form, Heat, Recent, WEEKS } from "./history";
 import { authClient, useSession } from "../../lib/auth-client";
 import { forgetSession } from "../../lib/store-remote";
 import { RANGES, clearBoard, getBoard, setPlayerName, summarise } from "../../lib/board";
@@ -56,6 +57,8 @@ export function PlayerCard() {
   const sessions = board?.sessions ?? [];
   const summary = useMemo(() => summarise(sessions, range), [sessions, range]);
   const played = summary.games.filter((g) => g.everPlayed > 0);
+  const recent = useMemo(() => [...sessions].reverse().slice(0, 12), [sessions]);
+  const form = useMemo(() => sessions.slice(-FORM), [sessions]);
 
   // Until the board is back, nothing is known — and a confident 0 reads as
   // "you have played nothing", which is a different and wrong statement. The
@@ -233,6 +236,19 @@ export function PlayerCard() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {!loading && (
+        <>
+          <ZoneLabel count={form.length ? `last ${form.length}` : null}>Form</ZoneLabel>
+          <Form results={form} />
+
+          <ZoneLabel count={`${WEEKS} weeks`}>The habit</ZoneLabel>
+          <Heat sessions={sessions} />
+
+          <ZoneLabel count={recent.length || null}>The last dozen</ZoneLabel>
+          <Recent recent={recent} />
+        </>
       )}
     </div>
   );

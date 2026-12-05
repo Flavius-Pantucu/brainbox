@@ -792,6 +792,8 @@ export default function ChessGame({ onResult }) {
           <Board
             board={board}
             orientation={orientation}
+            // pieces glide against the bots; a clock makes every frame count
+            slide={mode === "bot" && !clockBase}
             interactive={canPlay || editing}
             drag={!editing || !brush}
             selected={selected}

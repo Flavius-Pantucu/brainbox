@@ -1,43 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Lamp } from "./icons";
 import { BrainBoxMark } from "./logo";
 import { useSession } from "../../lib/auth-client";
-
-function PaintSwitch() {
-  const [paint, setPaint] = useState("night");
-
-  useEffect(() => {
-    setPaint(document.documentElement.dataset.paint || "night");
-  }, []);
-
-  const flip = () => {
-    const next = paint === "night" ? "day" : "night";
-    document.documentElement.dataset.paint = next;
-    setPaint(next);
-    try {
-      window.localStorage.setItem("brainbox.paint", next);
-    } catch {
-      /* the board simply forgets the choice next visit */
-    }
-  };
-
-  return (
-    <button
-      type="button"
-      className="lamp"
-      onClick={flip}
-      aria-pressed={paint === "day"}
-      title={paint === "night" ? "Repaint for daylight" : "Repaint for the evening"}>
-      <Lamp lit={paint === "night"} />
-      <span className="sr-only">
-        {paint === "night" ? "Switch to the day board" : "Switch to the night board"}
-      </span>
-    </button>
-  );
-}
 
 // Who is signed in, or the way to be. Renders nothing until the session is
 // known, so the rail does not flick from "Sign in" to a name on every load.
@@ -60,8 +25,7 @@ function Who() {
   );
 }
 
-// The head rail carries the name of the place, who you are, and the light
-// switch. Where you can go is the sidebar's job.
+// The head rail carries the name of the place, and who you are. Where you can go is the sidebar's job.
 export function Rail() {
   return (
     <header className="rail">
@@ -75,7 +39,6 @@ export function Rail() {
 
         <div className="rail__side">
           <Who />
-          <PaintSwitch />
         </div>
       </div>
     </header>

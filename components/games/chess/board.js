@@ -49,12 +49,12 @@ function cellOf(square, orientation) {
 
 const SLIDE_MS = 220;
 
-// Pieces travel. After each render the board compares where every piece stood
+// Pieces travel, when the caller asks. After each render the board compares where every piece stood
 // with where it stands now, pairs each arrival with the nearest departure of
 // the same piece, and slides it across from there — a move, a castle, a step
 // back through the list or a whole reset all glide instead of blinking. A
 // piece dropped by hand is already where it belongs, so it does not travel.
-function useSlide(board, orientation, dropped) {
+function useSlide(board, orientation, dropped, on) {
   const pieces = useRef(new Map());
   const before = useRef(null);
 
@@ -63,7 +63,7 @@ function useSlide(board, orientation, dropped) {
     for (const row of board) for (const p of row) if (p) now.set(p.square, p.color + p.type);
     const prev = before.current;
     before.current = now;
-    if (!prev || typeof window === "undefined") return;
+    if (!on || !prev || typeof window === "undefined") return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
 
     const gone = [...prev].filter(([square, id]) => now.get(square) !== id);
@@ -106,7 +106,7 @@ function useSlide(board, orientation, dropped) {
         });
     }
     dropped.current = null;
-  }, [board, orientation, dropped]);
+  }, [board, orientation, dropped, on]);
 
   return pieces;
 }
@@ -116,6 +116,7 @@ export function Board({
   orientation = "w",
   interactive = true,
   drag: dragging = true,
+  slide = false,
   selected = null,
   targets = [],
   lastMove = null,
@@ -135,7 +136,7 @@ export function Board({
 }) {
   const [drag, setDrag] = useState(null);
   const dropped = useRef(null);
-  const pieces = useSlide(board, orientation, dropped);
+  const pieces = useSlide(board, orientation, dropped, slide);
   const rows = orientation === "w" ? board : [...board].reverse().map((row) => [...row].reverse());
 
   const targetSet = new Map(targets.map((move) => [move.to, move]));

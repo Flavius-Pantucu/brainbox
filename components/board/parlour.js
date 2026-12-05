@@ -10,7 +10,6 @@ import { ZoneLabel } from "./plate";
 import { ArrowLeft, Check, Copy, GAME_MARKS, Replay, Users } from "./icons";
 import { ONLINE, gameName } from "../../lib/games";
 import { getBoard } from "../../lib/board";
-import { dailyChallenge, isDoneToday } from "../../lib/daily";
 import { nudgeOn, setNudge, setSound, soundOn, tick } from "../../lib/nudge";
 import { useSession } from "../../lib/auth-client";
 
@@ -35,13 +34,11 @@ export function Parlour({ code }) {
   const [backIn, setBackIn] = useState(0);
   const asked = useRef(false);
   const walking = useRef(null); // set once the query string has been read
-  const toldDaily = useRef(false);
   const wasReady = useRef(false);
   const log = useRef(null);
 
   const state = lobby.state;
   const me = state?.members.find((m) => m.you);
-  const challenge = useMemo(() => dailyChallenge(), []);
 
   useEffect(() => {
     setSoundState(soundOn());
@@ -59,26 +56,17 @@ export function Parlour({ code }) {
     getBoard().then((board) => {
       if (!live) return;
       setName(board.player?.name || session?.user?.name || "");
-      // whether today's challenge is cleared is known here and nowhere else
-      if (isDoneToday(board.sessions ?? [], challenge)) toldDaily.current = "yes";
     });
     return () => {
       live = false;
     };
-  }, [session?.user?.name, challenge]);
+  }, [session?.user?.name]);
 
   useEffect(() => {
     if (asked.current || !name) return;
     asked.current = true;
     lobby.join(name);
   }, [name, lobby]);
-
-  // told once, after there is a seat to hang it on
-  useEffect(() => {
-    if (!me || toldDaily.current !== "yes") return;
-    toldDaily.current = "sent";
-    lobby.daily(true);
-  }, [me, lobby]);
 
   /* --- the chime when the last person ticks --- */
 
@@ -282,26 +270,6 @@ export function Parlour({ code }) {
         </div>
       )}
 
-      {/* today's challenge, taken together */}
-      <div className="parlour__daily">
-        <span className="parlour__dailymark" aria-hidden="true">
-          {GAME_MARKS[challenge.game.id] &&
-            (() => {
-              const M = GAME_MARKS[challenge.game.id];
-              return <M size={16} />;
-            })()}
-        </span>
-        <span className="parlour__dailytask">
-          <b>Today:</b> {challenge.task}
-        </span>
-        <span className="parlour__dailywho">
-          {state.members.filter((m) => m.daily).length} of {state.members.length} cleared it
-        </span>
-        <Link className="key key--quiet" href={`/play/${challenge.game.slug}`}>
-          Take it on
-        </Link>
-      </div>
-
       <div className="parlour">
         {/* ---------------------------------------------------- the table --- */}
         <section className="parlour__table" aria-labelledby="zone-table">
@@ -320,12 +288,6 @@ export function Parlour({ code }) {
                     {member.you && <em> (you)</em>}
                   </span>
                   {member.host && <span className="chair__role">Host</span>}
-                  {member.daily && (
-                    <span className="chair__daily" title="Cleared today's challenge">
-                      <Check size={11} />
-                      <span className="sr-only">Cleared today&rsquo;s challenge</span>
-                    </span>
-                  )}
                   {series.played > 0 && <span className="chair__wins">{member.wins}</span>}
                   <span className="chair__state">
                     {member.away ? "Away" : member.ready ? "Ready" : "Waiting"}
@@ -361,11 +323,6 @@ export function Parlour({ code }) {
                       {member.name}
                       {member.you && <em> (you)</em>}
                     </span>
-                    {member.daily && (
-                      <span className="chair__daily" title="Cleared today's challenge">
-                        <Check size={11} />
-                      </span>
-                    )}
                     <span className="chair__state">{member.away ? "Away" : "Watching"}</span>
                     {state.host && !state.play && (
                       <button

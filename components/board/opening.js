@@ -30,7 +30,7 @@ function lastSeen(at) {
 
 // One game, seen through an opening cut in the board's face. Pressing it walks
 // through: the opening takes the window, then the room is on the other side.
-export function Opening({ game, stats, today, entering, onEnter }) {
+export function Opening({ game, stats, entering, onEnter }) {
   const router = useRouter();
   const mouth = useRef(null);
   const Mark = GAME_MARKS[game.id];
@@ -60,14 +60,13 @@ export function Opening({ game, stats, today, entering, onEnter }) {
   };
 
   return (
-    <div className={`opening ${entering ? "is-entering" : ""} ${today ? "is-today" : ""}`}>
+    <div className={`opening ${entering ? "is-entering" : ""}`}>
       <span className="opening__mouth" ref={mouth}>
         <span className="opening__room">
           <GamePreview gameId={game.id} />
         </span>
 
-        {/* two things worth knowing before you go in, cut into the sill */}
-        {today && <span className="opening__flag">Today</span>}
+        {/* one thing worth knowing before you go in, cut into the sill */}
         {game.online && (
           <span className="opening__pair" title="Can be played against another person">
             <i aria-hidden="true" />

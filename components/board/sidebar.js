@@ -25,8 +25,7 @@ export function Sidebar() {
     <nav className="side" aria-label="Games and sections">
       <div className="side__inner">
         <span className="side__label">The board</span>
-        {entry("/", "Today")}
-        {entry("/standings", "Standings")}
+        {entry("/", "Games")}
         {entry("/you", "Your card")}
 
         <span className="side__label side__label--gap">Games</span>

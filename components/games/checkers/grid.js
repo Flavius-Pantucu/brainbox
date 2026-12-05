@@ -1,6 +1,8 @@
 "use client";
 
+import { useLayoutEffect, useRef } from "react";
 import { SIZE, colourOf, isKing, playable } from "../../../lib/checkers";
+import { glide } from "../glide";
 
 const NAMES = { b: "Black", r: "Red" };
 const FILES = "abcdefgh";
@@ -20,9 +22,26 @@ export function CheckersGrid({
   const canLand = new Set(targets.map((step) => step.to));
   const walked = new Set(path);
 
+  // each hop of the path slides the piece from the square before it
+  const grid = useRef(null);
+  const hop = path.slice(-2).join("-");
+  const seen = useRef(hop);
+  useLayoutEffect(() => {
+    if (seen.current === hop) return;
+    seen.current = hop;
+    if (path.length < 2) return;
+    const from = grid.current?.children[path[path.length - 2]];
+    const to = grid.current?.children[path[path.length - 1]];
+    const piece = to?.querySelector(".chk__piece");
+    if (!from || !piece) return;
+    const a = from.getBoundingClientRect();
+    const b = to.getBoundingClientRect();
+    glide(piece, a.left - b.left, a.top - b.top, to);
+  }, [hop, path]);
+
   return (
     <div className="chk__wrap">
-      <div className="chk__grid" role="grid" aria-label="Draughts board">
+      <div className="chk__grid" role="grid" aria-label="Draughts board" ref={grid}>
         {board.map((piece, point) => {
           const row = Math.floor(point / SIZE);
           const col = point % SIZE;

@@ -13,7 +13,6 @@ import {
   getLobby,
   joinLobby,
   leaveLobby,
-  markDaily,
   pickGame,
   playAgain,
   publicLobby,
@@ -122,11 +121,9 @@ assert.equal(view.members.find((m) => m.name === "Cy").playing, true, "Cy is sat
 /* --------------------------------------------- the room's other business --- */
 
 await titleLobby(code, host.token, "Thursday club");
-await markDaily(code, guest.token, true);
 await sayInLobby(code, guest.token, "good game");
 view = publicLobby(await getLobby(code), host.token);
 assert.equal(view.title, "Thursday club", "the room has a name");
-assert.equal(view.members.find((m) => m.name === "Bo").daily, true, "today's challenge is marked");
 assert.ok(
   view.chat.some((line) => line.name === "Bo" && line.text === "good game"),
   "what was said is kept"

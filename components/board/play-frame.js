@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import TicTacToe from "../games/tictactoe/tictactoe";
 import Sudoku from "../games/sudoku/sudoku";
 import Picross from "../games/picross/picross";
@@ -14,11 +14,10 @@ import Reversi from "../games/reversi/reversi";
 import Checkers from "../games/checkers/checkers";
 import Minesweeper from "../games/minesweeper/minesweeper";
 import Backgammon from "../games/backgammon/backgammon";
-import { Tag } from "./tag";
+import Reckon from "../games/reckon/reckon";
 import { ArrowLeft } from "./icons";
 import { GAME_BY_ID } from "../../lib/games";
 import { recordSession } from "../../lib/board";
-import { dailyChallenge } from "../../lib/daily";
 
 const SURFACES = {
   chess: Chess,
@@ -32,6 +31,7 @@ const SURFACES = {
   picross: Picross,
   codeword: Codeword,
   hangman: Hangman,
+  reckon: Reckon,
   tictactoe: TicTacToe,
 };
 
@@ -47,9 +47,6 @@ export function PlayFrame({ gameId }) {
   const lastResultAt = useRef(Date.now());
   const recorded = useRef(0);
 
-  const challenge = useMemo(() => dailyChallenge(), []);
-  const isTodays = challenge.game.id === gameId;
-
   // Each finished round writes its own session, timed from the end of the last
   // one, so a sitting of five tic-tac-toe rounds reads as five games.
   const onResult = useCallback(
@@ -61,13 +58,12 @@ export function PlayFrame({ gameId }) {
         endedAt: new Date(now).toISOString(),
         durationMs: payload.durationMs ?? now - lastResultAt.current,
         outcome: payload.outcome || "played",
-        daily: isTodays,
         meta: payload.meta || {},
       });
       lastResultAt.current = now;
       recorded.current += 1;
     },
-    [gameId, isTodays]
+    [gameId]
   );
 
   // A game that reports nothing — an analysis board someone only looked at —
@@ -84,10 +80,9 @@ export function PlayFrame({ gameId }) {
         endedAt: new Date().toISOString(),
         durationMs,
         outcome: "played",
-        daily: isTodays,
       });
     };
-  }, [gameId, isTodays]);
+  }, [gameId]);
 
   // Walked in from a private room? Then the way out is back to it, not to the
   // board — the people you came with are still sitting there.
@@ -108,11 +103,6 @@ export function PlayFrame({ gameId }) {
         </Link>
         <h1 className="stage__title">{game.name}</h1>
         <span className="stage__spacer" />
-        {isTodays && (
-          <Tag tone="live" mark="live">
-            Today&rsquo;s challenge
-          </Tag>
-        )}
       </div>
 
       <div className="stage__body">

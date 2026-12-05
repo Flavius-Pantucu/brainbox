@@ -24,8 +24,8 @@ async function main() {
   const cw = await import("../lib/codeword.js");
   const hm = await import("../lib/hangman.js");
   const bg = await import("../lib/backgammon.js");
-  const daily = await import("../lib/daily.js");
   const games = await import("../lib/games.js");
+  const rk = await import("../lib/reckon.js");
   const rooms = await import("../lib/rooms.js");
 
   /* material ------------------------------------------------------------- */
@@ -610,6 +610,28 @@ async function main() {
   assert.ok(hm.isWon("otter", new Set(["o", "t", "e", "r"])));
   assert.ok(!hm.isWon("otter", new Set(["o", "t", "e"])));
 
+  /* reckon ---------------------------------------------------------------- */
+  {
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const round = rk.newRound(rnd);
+    assert.equal(round.count.dots.length, round.count.n, "every counted dot is drawn");
+    assert.equal(rk.SCORE.count(round.count, round.count.n), 100, "the right count is perfect");
+    assert.equal(rk.SCORE.count({ n: 50 }, 30), 0, "40% off scores nothing");
+    assert.equal(rk.SCORE.angle({ target: 355 }, 5), 67, "angles are measured round the circle");
+    assert.equal(rk.SCORE.angle({ target: 90 }, 90), 100);
+    const landed = rk.arcAt(round.arc, round.arc.time);
+    assert.ok(Math.abs(landed.x - round.arc.land) < 1e-9 && Math.abs(landed.y - 54) < 1e-9, "the throw lands where it says");
+    assert.equal(rk.SCORE.arc(round.arc, round.arc.land + 10), 50);
+    const beat = { interval: 500 };
+    assert.equal(rk.SCORE.tempo(beat, [2000, 2500, 3000, 3500]), 100, "on the beat is perfect");
+    assert.equal(rk.SCORE.tempo(beat, [2000, 2500]), 0, "two missing taps sink it");
+    assert.equal(rk.SCORE.split({ num: 1, den: 4 }, 25), 100);
+    assert.equal(rk.SCORE.split({ num: 1, den: 4 }, 31), 50);
+    assert.equal(rk.total([100, 50]), 75);
+    assert.deepEqual([95, 85, 70, 55, 40, 39].map(rk.grade), ["S", "A", "B", "C", "D", "F"]);
+  }
+
   /* minesweeper ----------------------------------------------------------- */
   const beginner = ms.levelOf("beginner");
   assert.equal(beginner.cols * beginner.rows, 81);
@@ -1028,14 +1050,6 @@ async function main() {
     const stuck = new Array(64).fill(null);
     stuck[rev.index(0, 0)] = "b";
     assert.equal(rev.outcomeOf(stuck).winner, "b", "one disc and nowhere to play");
-  }
-
-  /* every game the catalog lists can be today's --------------------------- */
-  for (let day = 0; day < 40; day += 1) {
-    const date = new Date(2026, 0, 1 + day);
-    const challenge = daily.dailyChallenge(date);
-    assert.ok(challenge.task, `${challenge.game.id} has a challenge on day ${day}`);
-    assert.ok(games.GAME_BY_ID[challenge.game.id], "and it names a game the catalog holds");
   }
 
   console.log("game checks pass");

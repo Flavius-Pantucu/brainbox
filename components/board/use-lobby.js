@@ -223,7 +223,6 @@ export function useLobby(code) {
     ready: (on) => act("ready", { ready: on }),
     rename: (name) => act("rename", { name }),
     title: (title) => act("title", { title }),
-    daily: (done) => act("daily", { done }),
     seat: (member) => act("seat", { member }),
     pick: (game) => act("pick", { game }),
     start: () => act("start"),
