@@ -243,7 +243,7 @@ export function HangmanMark({ size = 20, ...rest }) {
   );
 }
 
-export function ReckonMark({ size = 20, ...rest }) {
+export function PerceptleMark({ size = 20, ...rest }) {
   // A dial with its hand set, and the reference it was read from.
   return (
     <svg {...base} width={size} height={size} {...rest}>
@@ -256,7 +256,7 @@ export function ReckonMark({ size = 20, ...rest }) {
 }
 
 export const GAME_MARKS = {
-  reckon: ReckonMark,
+  perceptle: PerceptleMark,
   picross: PicrossMark,
   codeword: CodewordMark,
   hangman: HangmanMark,

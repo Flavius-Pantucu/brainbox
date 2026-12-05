@@ -12,7 +12,7 @@ import { SudokuGrid } from "../games/sudoku/grid";
 import { PicrossGrid } from "../games/picross/grid";
 import { CodewordBoard } from "../games/codeword/board";
 import { HangmanStage } from "../games/hangman/stage";
-import { Dial } from "../games/reckon/tests";
+import { Dial } from "../games/perceptle/tests";
 import { Board as TicTacToeBoard } from "../games/tictactoe/board";
 import {
   BACKGAMMON_PREVIEW,
@@ -179,7 +179,7 @@ export function GamePreview({ gameId }) {
     );
   }
 
-  if (gameId === "reckon") {
+  if (gameId === "perceptle") {
     return (
       <Inert>
         <Dial deg={58} target={47} />

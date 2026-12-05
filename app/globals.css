@@ -6251,14 +6251,14 @@ span.movelist__half {
 }
 
 /* =========================================================================
-   RECKON — five readings of eye and ear on one shared field
+   PERCEPTLE — five readings of eye and ear on one shared field
    ========================================================================= */
 
-.rk {
+.pc {
   display: contents;
 }
 
-.rk__main {
+.pc__main {
   grid-column: 1;
   display: flex;
   flex-direction: column;
@@ -6267,7 +6267,7 @@ span.movelist__half {
   min-width: 0;
 }
 
-.rk__side {
+.pc__side {
   grid-column: 2;
   display: flex;
   flex-direction: column;
@@ -6276,7 +6276,39 @@ span.movelist__half {
   overflow: auto;
 }
 
-.rk__steps {
+.pc__modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--routed);
+  box-shadow: var(--cut);
+}
+
+.pc__mode {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-faint);
+  font-family: var(--font-label), ui-sans-serif, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: calc(var(--u) * 0.9) calc(var(--u) * 1);
+  border-radius: calc(var(--radius-sm) - 3px);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.pc__mode.is-active {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--lift-1);
+}
+
+.pc__steps {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
@@ -6285,7 +6317,7 @@ span.movelist__half {
   list-style: none;
 }
 
-.rk__step {
+.pc__step {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -6299,7 +6331,7 @@ span.movelist__half {
   text-transform: uppercase;
 }
 
-.rk__step b {
+.pc__step b {
   font-family: var(--font-display), sans-serif;
   font-size: 1.15rem;
   letter-spacing: 0;
@@ -6307,22 +6339,23 @@ span.movelist__half {
   color: var(--ink-quiet);
 }
 
-.rk__step.is-now {
+.pc__step.is-now {
   border-color: var(--signal);
   color: var(--ink);
 }
 
-.rk__step.is-done b {
+.pc__step.is-done b {
   color: var(--ink);
 }
 
-.rk__stage {
+.pc__stage {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: calc(var(--u) * 1.5);
   padding: calc(var(--u) * 2);
   border-radius: var(--radius);
@@ -6330,101 +6363,105 @@ span.movelist__half {
   box-shadow: var(--cut);
 }
 
-.rk__prompt {
+.pc__prompt {
   margin: 0;
   font-family: var(--font-display), sans-serif;
   font-size: clamp(1.1rem, 2vw, 1.4rem);
   color: var(--ink);
 }
 
-.rk__field {
+.pc__field {
   display: block;
   width: 100%;
   max-width: 760px;
-  max-height: 56vh;
+  max-height: 54vh;
   touch-action: none;
   user-select: none;
 }
 
-.rk__field.is-live {
+.pc__field.is-live {
   cursor: crosshair;
 }
 
-.rk__ground {
+.pc__ground {
   fill: var(--panel);
 }
 
-.rk__dot,
-.rk__ball {
+.pc__dot,
+.pc__ball {
   fill: var(--ink);
 }
 
-.rk__rim,
-.rk__bar {
+.pc__timer {
+  fill: var(--signal);
+}
+
+.pc__rim,
+.pc__bar {
   fill: none;
   stroke: var(--keyline-strong);
   stroke-width: 0.5;
 }
 
-.rk__ref,
-.rk__floor {
+.pc__ref,
+.pc__floor {
   stroke: var(--ink-faint);
   stroke-width: 0.4;
   stroke-dasharray: 1.2 1.2;
 }
 
-.rk__hand {
+.pc__hand {
   stroke: var(--signal);
   stroke-width: 1.2;
   stroke-linecap: round;
 }
 
-.rk__pin {
+.pc__pin {
   fill: var(--signal);
 }
 
-.rk__goal,
-.rk__goalpath {
+.pc__goal,
+.pc__goalpath {
   fill: none;
   stroke: var(--ink);
   stroke-width: 0.6;
   stroke-dasharray: 1.4 1;
 }
 
-.rk__trail {
+.pc__trail {
   fill: none;
   stroke: var(--signal);
   stroke-width: 0.5;
 }
 
-.rk__guess {
+.pc__guess {
   stroke: var(--signal);
   stroke-width: 0.9;
   stroke-linecap: round;
 }
 
-.rk__fill {
+.pc__fill {
   fill: color-mix(in srgb, var(--signal) 40%, transparent);
 }
 
-.rk__beat {
+.pc__beat {
   fill: none;
   stroke: var(--keyline-strong);
   stroke-width: 0.6;
   transition: fill 80ms ease-out;
 }
 
-.rk__beat.is-heard {
+.pc__beat.is-heard {
   stroke: var(--ink-faint);
 }
 
-.rk__beat.is-lit {
+.pc__beat.is-lit {
   fill: var(--signal);
   stroke: var(--signal);
 }
 
-.rk__ask,
-.rk__result {
+.pc__ask,
+.pc__result {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -6432,13 +6469,27 @@ span.movelist__half {
   gap: calc(var(--u) * 1.5);
 }
 
-.rk__slider {
-  width: min(320px, 60vw);
+.pc__num {
+  width: 5.5rem;
+  padding: calc(var(--u) * 0.8) calc(var(--u) * 1);
+  border: 1px solid var(--keyline-strong);
+  border-radius: var(--radius-xs);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.pc__slider {
+  width: min(260px, 50vw);
   accent-color: var(--signal);
 }
 
-.rk__value,
-.rk__score {
+.pc__value,
+.pc__score {
   font-family: var(--font-display), sans-serif;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -6448,56 +6499,170 @@ span.movelist__half {
   text-align: center;
 }
 
-.rk__score {
+.pc__score {
   font-size: 2rem;
   color: var(--signal-ink);
 }
 
-.rk__say {
+.pc__say,
+.pc__hint {
   margin: 0;
   color: var(--ink-quiet);
   text-align: center;
 }
 
-.rk__tap {
+.pc__tap {
   min-width: 14rem;
   min-height: 3.2rem;
   touch-action: manipulation;
 }
 
-.rk__new {
+.pc__new {
   grid-column: 1 / -1;
   justify-content: center;
 }
 
-.preview .rk__field {
+/* --- Summary & Radar Chart --- */
+
+.pc__summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+  width: 100%;
+  max-width: 460px;
+}
+
+.pc__summary-head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+}
+
+.pc__grade-badge {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  border: 2px solid var(--signal);
+  color: var(--signal-ink);
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  box-shadow: var(--lift-1);
+}
+
+.pc__grade-badge[data-grade="S"],
+.pc__grade-badge[data-grade="A"] {
+  background: color-mix(in srgb, var(--signal) 18%, var(--panel));
+}
+
+.pc__summary-kicker {
+  margin: 0;
+  font-family: var(--font-label), ui-sans-serif, sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.pc__summary-score {
+  margin: 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: 2rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.pc__summary-score span {
+  font-size: 1rem;
+  color: var(--ink-faint);
+  font-weight: 500;
+}
+
+.pc__radar {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  overflow: visible;
+}
+
+.pc__radar-ring {
+  fill: none;
+  stroke: var(--keyline);
+  stroke-width: 0.9;
+}
+
+.pc__radar-axis {
+  stroke: var(--keyline);
+  stroke-width: 0.8;
+}
+
+.pc__radar-fill {
+  fill: color-mix(in srgb, var(--signal) 28%, transparent);
+  stroke: var(--signal);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.pc__radar-dot {
+  fill: var(--signal-ink);
+}
+
+.pc__radar-label {
+  fill: var(--ink-quiet);
+  font-family: var(--font-label), ui-sans-serif, sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pc__radar-score {
+  fill: var(--ink);
+  font-family: var(--font-display), sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pc__summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--u) * 1.2);
+}
+
+.preview .pc__field {
   height: 100%;
   width: auto;
   max-height: 100%;
 }
 
 @media (max-width: 900px) {
-  .rk__main,
-  .rk__side {
+  .pc__main,
+  .pc__side {
     grid-column: 1;
   }
 
-  .rk__side {
+  .pc__side {
     overflow: visible;
   }
 
-  .rk__steps {
+  .pc__steps {
     gap: 4px;
   }
 
-  .rk__step {
+  .pc__step {
     padding: 6px;
     font-size: 0.5rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rk__beat {
+  .pc__beat {
     transition: none;
   }
 }

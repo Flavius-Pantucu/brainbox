@@ -14,7 +14,7 @@ import Reversi from "../games/reversi/reversi";
 import Checkers from "../games/checkers/checkers";
 import Minesweeper from "../games/minesweeper/minesweeper";
 import Backgammon from "../games/backgammon/backgammon";
-import Reckon from "../games/reckon/reckon";
+import Perceptle from "../games/perceptle/perceptle";
 import { ArrowLeft } from "./icons";
 import { GAME_BY_ID } from "../../lib/games";
 import { recordSession } from "../../lib/board";
@@ -31,7 +31,7 @@ const SURFACES = {
   picross: Picross,
   codeword: Codeword,
   hangman: Hangman,
-  reckon: Reckon,
+  perceptle: Perceptle,
   tictactoe: TicTacToe,
 };
 
