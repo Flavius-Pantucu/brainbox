@@ -50,9 +50,8 @@ function fail(code) {
   return Response.json({ error: code, message }, { status });
 }
 
-// Polling replaced the event stream: a serverless function cannot hold a
-// connection open for a whole game, and the watchers it pushed to lived in one
-// process's memory.
+// The one way to read a room. /api/live only says that it moved; the client then
+// asks here, and keeps asking on a slow loop in case the word never came.
 //
 // `since` is what keeps that cheap. A client sends the version it already has,
 // and a room that has not moved answers 304 with no body — no board, no

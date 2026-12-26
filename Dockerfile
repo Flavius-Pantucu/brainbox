@@ -29,11 +29,10 @@ ARG DEPLOYMENT_ID
 ARG NEXT_PUBLIC_APP_URL
 ENV DEPLOYMENT_ID=$DEPLOYMENT_ID \
     NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
-# copy-engine is the postinstall skipped above: Stockfish and Ably into public/.
+# copy-engine is the postinstall skipped above: Stockfish into public/.
 # The build never connects to anything; the secret does not reach the runtime image.
 RUN node scripts/copy-engine.js \
  && test -s public/engine/stockfish-18-lite-single.wasm \
- && test -s public/live/ably.min.js \
  && BETTER_AUTH_SECRET=build-time-placeholder-not-a-real-secret npm run build
 
 # Migration runner: only what scripts/migrate.mjs imports, at the app's versions.

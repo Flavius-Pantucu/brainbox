@@ -203,8 +203,7 @@ has to tick ready before the host can start, and the room outlives the game — 
 come back, set the table for something else. There is a chat, a running series score, and
 a shared view of today's challenge.
 
-Rooms live in Redis when `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are set and
-answering, and in Postgres otherwise (`lib/rooms-store.js`). A Redis that dies mid-game drops
+Rooms live in Redis when `REDIS_URL` is set and answering, and in Postgres otherwise (`lib/rooms-store.js`). A Redis that dies mid-game drops
 through to Postgres rather than taking the game with it. Either way they expire two hours
 after the last thing that happens in them and hold no identity beyond a name typed for the
 round. `/api/health` says which store a deployment actually picked.
@@ -216,17 +215,17 @@ The client holds the room's `version` and asks with it; a room that has not move
 screen somewhere between 1.2 and 8 seconds later, depending on how long the room has been
 quiet.
 
-Set `ABLY_API_KEY` and the server publishes a nudge — just the new version number — the
+With `REDIS_URL` set, the server publishes a nudge — just the new version number — the
 instant a room is written, and the other browser asks at once. About a tenth of a second in
 practice, and far fewer reads, because nothing is fetched while nothing is happening.
 
 Deliberately a nudge and not the state itself: `publicState` is computed per viewer, so one
 broadcast payload would either leak one player's view to the other or need a channel each.
 Sending the version keeps one shape of state, and means a dropped socket degrades to the
-polling that was already there rather than to a dead board. The browser never holds the Ably
-key — it asks `/api/live/token` for a short-lived one, subscribe only, scoped to its own room.
+polling that was already there rather than to a dead board. It goes out over Redis pub/sub and
+reaches the browser as server-sent events from `/api/live`, one stream per room.
 
-Without the key none of this runs and the board polls, which is a supported way to deploy,
+Without Redis none of this runs and the board polls, which is a supported way to deploy,
 not a broken one.
 
 ## Where the data lives

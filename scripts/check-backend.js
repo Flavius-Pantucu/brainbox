@@ -228,7 +228,8 @@ async function main() {
   console.log("backend checks pass");
 }
 
-main().catch((error) => {
+// exit by hand: an open Redis connection would hold the process
+main().then(() => process.exit(0)).catch((error) => {
   console.error(error);
   process.exit(1);
 });

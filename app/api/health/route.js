@@ -19,6 +19,6 @@ export async function GET() {
   return Response.json({
     status: "ok",
     rooms,
-    live: liveOn() ? "ably" : "polling",
+    live: liveOn() ? "redis" : "polling",
   });
 }

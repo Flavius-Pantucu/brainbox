@@ -108,7 +108,7 @@ Confirmed constraints (2026-09-08, amended 2026-09-09):
 - **Online rooms for tic-tac-toe, chess, Connect Four, Go, Reversi, checkers and backgammon**
   (all seat two) (`lib/rooms.js`, `app/api/rooms/**`). Room state lives in Redis, or in
   Postgres when Redis is absent or unreachable (`lib/rooms-store.js`) — nothing is held in
-  process memory, because a serverless host will not send the next request to the same one.
+  process memory, because a restart or a second replica would lose it.
   Clients poll with the version they hold and an unchanged room answers 304. Rooms hold no
   identity beyond a name typed for the round, and expire two hours after the last move.
 - Any surface that would show numbers the product cannot truthfully produce must render an
