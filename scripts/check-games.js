@@ -1,6 +1,7 @@
 // One runnable check for the parts of the games that are ours rather than a
 // library's: the chess material read, the review maths, the variation tree, the
-// clocks, Connect Four's rules and opponent, Go's rules and scoring, Reversi's
+// clocks, Connect Four's rules and opponent, Go's rules and scoring, Hex's
+// chains and swap, Reversi's
 // turning and passing, draughts' compulsory captures and chains, PiCross's line logic, Codeword's scoring, Hangman's word pools, minesweeper's
 // safe first click, backgammon's dice rules, the room's move rules, and a pass over
 // the rules an implementation usually gets wrong.
@@ -17,6 +18,7 @@ async function main() {
   const tree = await import("../lib/chess-tree.js");
   const c4 = await import("../lib/connect4.js");
   const go = await import("../lib/go.js");
+  const hex = await import("../lib/hex.js");
   const rev = await import("../lib/reversi.js");
   const chk = await import("../lib/checkers.js");
   const ms = await import("../lib/minesweeper.js");
@@ -243,6 +245,91 @@ async function main() {
   assert.equal(c4state.winner, "R");
   assert.equal(c4state.score.R, 1);
   assert.equal(c4state.last, 38);
+
+  /* hex -------------------------------------------------------------------- */
+  {
+    // a full board has exactly one winner, whoever holds it and whatever its size
+    for (let i = 0; i < 300; i += 1) {
+      const n = hex.MIN_SIZE + (i % (hex.MAX_SIZE - hex.MIN_SIZE + 1));
+      const filled = Array.from({ length: n * n }, () => (Math.random() < 0.5 ? "r" : "g"));
+      const chains = [hex.winPath(filled, n, "r"), hex.winPath(filled, n, "g")];
+      assert.equal(chains.filter(Boolean).length, 1, "one chain, never two and never none");
+    }
+
+    // the chain comes back in order, by the shortest way, and leaves out the rest
+    const cellAt = (row, col) => row * 5 + col;
+    const chain = new Array(25).fill(null);
+    for (const [r, c] of [[0, 3], [1, 2], [2, 2], [3, 1], [4, 1], [2, 1], [0, 0]]) chain[cellAt(r, c)] = "r";
+    assert.deepEqual(
+      hex.outcomeOf(chain, 5),
+      { winner: "r", path: [[0, 3], [1, 2], [2, 2], [3, 1], [4, 1]].map(([r, c]) => cellAt(r, c)) },
+      "edge to edge, one stone after another"
+    );
+    assert.equal(hex.winPath(chain, 5, "g"), null);
+    const slant = new Array(25).fill(null);
+    for (let i = 0; i < 5; i += 1) slant[cellAt(i, i)] = "r";
+    assert.equal(hex.outcomeOf(slant, 5), null, "down and to the right is not a neighbour");
+
+    // the swap: only the opening stone, only once, and mirrored to its new owner
+    const opened = hex.play(hex.start(5), cellAt(1, 3));
+    assert.equal(hex.canSwap(hex.start(5)), false, "there is nothing to take yet");
+    assert.equal(hex.canSwap(opened), true);
+    const stolen = hex.swap(opened);
+    assert.equal(stolen.board[cellAt(3, 1)], "g", "the stone is green's, across the board");
+    assert.equal(stolen.board.filter(Boolean).length, 1);
+    assert.equal(stolen.turn, "r", "and red answers it");
+    assert.equal(hex.swap(stolen).error, "no-swap", "it cannot be taken back");
+    assert.equal(hex.swap(hex.play(opened, 0)).error, "no-swap", "nor taken late");
+    assert.equal(hex.play(opened, cellAt(1, 3)).error, "taken");
+    assert.equal(hex.play(opened, 25).error, "off-board");
+
+    // sizes come from a client, so anything at all may be asked for
+    assert.deepEqual([5, "13", 19, 4, 20, 7.5, "x", undefined].map(hex.sizeFrom), [5, 13, 19, 11, 11, 11, 11, 11]);
+
+    // the machine takes a centre stone, leaves a corner one, and never offers a gift
+    assert.equal(hex.pickMove(hex.play(hex.start(11), 60), "fair"), "swap");
+    assert.notEqual(hex.pickMove(hex.play(hex.start(11), 0), "easy"), "swap");
+    for (const n of [5, 11, 19]) {
+      for (const colour of ["r", "g"]) {
+        const gift = hex.play(hex.start(n, colour), hex.pickMove(hex.start(n, colour), "fair"));
+        if (n > 7) assert.notEqual(hex.pickMove(gift, "easy"), "swap", "its own opening is not worth taking");
+      }
+    }
+
+    // and at every level it finishes a chain before it blocks one
+    const near = { ...hex.start(5, "g"), swapped: true };
+    for (const r of [0, 1, 2, 3]) near.board[cellAt(r, 0)] = "r";
+    for (const { id } of hex.LEVELS) assert.equal(hex.pickMove(near, id), cellAt(4, 0), `${id} blocks`);
+    for (const c of [1, 2, 3, 4]) near.board[cellAt(1, c)] = "g";
+    near.board[cellAt(1, 0)] = null;
+    near.board[cellAt(2, 0)] = null;
+    for (const { id } of hex.LEVELS) {
+      assert.ok([cellAt(1, 0), cellAt(2, 0)].includes(hex.pickMove(near, id)), `${id} wins`);
+    }
+
+    const hexHost = await rooms.createRoom("Ada", "hex", { seat: "r", size: 5 });
+    const hexCode = hexHost.room.code;
+    const hexGuest = await rooms.joinRoom(hexCode, "Bo");
+    const hexAct = (who, action, body) => rooms.act(hexCode, who.token, action, body);
+    assert.equal((await hexAct(hexHost, "swap")).error, "no-swap");
+    await hexAct(hexHost, "move", { cell: cellAt(1, 3) });
+    assert.equal((await hexAct(hexHost, "swap")).error, "not-your-turn", "not your own stone");
+    assert.ok(!(await hexAct(hexGuest, "swap")).error);
+    for (let r = 0; r < 5; r += 1) {
+      await hexAct(hexHost, "move", { cell: cellAt(r, 0) });
+      await hexAct(hexGuest, "move", { cell: cellAt(r, 4) });
+    }
+    const hexState = rooms.publicState(await rooms.getRoom(hexCode), hexGuest.token);
+    assert.equal(hexState.status, "won");
+    assert.equal(hexState.winner, "r");
+    assert.deepEqual(hexState.path, [0, 5, 10, 15, 20]);
+    await rooms.requestRematch(hexCode, hexHost.token);
+    await rooms.requestRematch(hexCode, hexGuest.token);
+    const hexAgain = rooms.publicState(await rooms.getRoom(hexCode), hexGuest.token);
+    assert.equal(hexAgain.turn, "g", "the loser opens the next one");
+    assert.equal(hexAgain.size, 5, "on the same board");
+    assert.equal(hexAgain.winner, null);
+  }
 
   /* go -------------------------------------------------------------------- */
   const size = 9;

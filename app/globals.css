@@ -4708,6 +4708,281 @@ span.movelist__half {
 }
 
 /* =========================================================================
+   HEX
+   ========================================================================= */
+
+.hex {
+  --hex-r: #d2452f;
+  --hex-g: #35a86b;
+  display: contents;
+}
+
+.preview .hex__wrap,
+.seat {
+  --hex-r: #d2452f;
+  --hex-g: #35a86b;
+}
+
+.hex__field {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+}
+
+.hex__side {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 2);
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: var(--u);
+}
+
+/* the rhombus changes shape with its size and the way up it is, so the board
+   says its own ratio */
+.hex__wrap {
+  position: relative;
+  width: min(100%, calc(76vh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  margin: auto;
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--lift-2);
+}
+
+.hex__board {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hex__edge {
+  fill: none;
+  stroke-width: 0.62;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: opacity 400ms ease-out;
+}
+
+.hex__edge--r {
+  stroke: var(--hex-r);
+}
+
+.hex__edge--g {
+  stroke: var(--hex-g);
+}
+
+.hex__cell {
+  fill: color-mix(in srgb, var(--paint-navy) 82%, var(--paint-steel));
+  stroke: color-mix(in srgb, var(--paint-steel) 46%, var(--paint-navy));
+  stroke-width: 0.07;
+  outline: none;
+  transition: fill 160ms ease-out;
+}
+
+.hex__cell.is-open {
+  cursor: pointer;
+}
+
+.hex__cell:focus-visible {
+  fill: color-mix(in srgb, var(--signal) 55%, var(--paint-navy));
+}
+
+/* a finger leaves no cursor behind, so it leaves no hover either */
+@media (hover: hover) {
+  .hex__board--r .hex__cell.is-open:hover {
+    fill: color-mix(in srgb, var(--hex-r) 45%, var(--paint-navy));
+  }
+
+  .hex__board--g .hex__cell.is-open:hover {
+    fill: color-mix(in srgb, var(--hex-g) 45%, var(--paint-navy));
+  }
+}
+
+.hex__stone {
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  stroke-width: 0.08;
+  stroke-linejoin: round;
+  transition: opacity 400ms ease-out;
+  animation: hex-set 240ms var(--swing);
+}
+
+/* the outlines are written out rather than mixed: Chromium animates a mixed
+   colour to bone by way of yellow */
+.hex__stone--r {
+  fill: var(--hex-r);
+  stroke: #d9776a;
+}
+
+.hex__stone--g {
+  fill: var(--hex-g);
+  stroke: #6bbd94;
+}
+
+.hex__pip {
+  fill: var(--paint-navy);
+  stroke: none;
+}
+
+.hex__last {
+  fill: none;
+  stroke: var(--paint-bone);
+  stroke-width: 0.09;
+}
+
+/* the opening stone, while it can still be taken */
+.hex__last.is-offered {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hex-offer 1100ms ease-in-out infinite alternate;
+}
+
+@keyframes hex-set {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes hex-offer {
+  to {
+    transform: scale(1.28);
+    stroke-width: 0.16;
+  }
+}
+
+/* ---------- the win ---------- */
+
+/* Everything goes down, then the chain comes back up one stone at a time with a
+   wire drawn through it at the same pace. --lead, --step and --count are set on
+   the board, next to the timer that holds the verdict back until this is done. */
+.is-won .hex__stone,
+.is-won .hex__edge:not(.is-winner) {
+  opacity: 0.26;
+}
+
+.is-won .hex__stone.is-path {
+  animation: hex-set 240ms var(--swing), hex-light 460ms var(--swing) forwards;
+  animation-delay: 0ms, calc(var(--lead) + var(--i) * var(--step));
+}
+
+@keyframes hex-light {
+  40% {
+    opacity: 1;
+    transform: scale(1.24);
+    stroke: var(--paint-bone);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    stroke: var(--paint-bone);
+  }
+}
+
+.hex__wire {
+  --drawn: calc(var(--lead) + var(--count) * var(--step));
+  pointer-events: none;
+  fill: none;
+  stroke: var(--paint-bone);
+  stroke-width: 0.17;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  animation: hex-wire calc((var(--count) - 1) * var(--step)) linear var(--lead) backwards,
+    hex-pulse 380ms ease-in-out var(--drawn) 2 alternate;
+}
+
+@keyframes hex-wire {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes hex-pulse {
+  to {
+    stroke-width: 0.42;
+  }
+}
+
+.seat__hex {
+  width: 18px;
+  height: 20px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.seat__hex--r {
+  background: var(--hex-r);
+}
+
+.seat__hex--g {
+  background: var(--hex-g);
+}
+
+/* ---------- the size of the board ---------- */
+
+.hex__size {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.hex__size .zone-label {
+  grid-column: 1 / -1;
+}
+
+.hex__size input {
+  width: 100%;
+  height: 28px;
+  accent-color: var(--signal);
+  cursor: pointer;
+}
+
+.hex__size output {
+  min-width: 5ch;
+  text-align: right;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 600;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* the hole in the tile is square, so the width that fits is the ratio itself */
+.preview .hex__wrap {
+  width: calc(100% * var(--ratio));
+  margin: 0;
+  background: none;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hex__stone,
+  .hex__last.is-offered,
+  .hex__wire {
+    animation: none;
+  }
+
+  .is-won .hex__stone.is-path {
+    animation: none;
+    opacity: 1;
+    stroke: var(--paint-bone);
+  }
+}
+
+@media (max-width: 900px) {
+  .hex__field,
+  .hex__side {
+    grid-column: 1;
+  }
+}
+
+/* =========================================================================
    CHECKERS
    ========================================================================= */
 
@@ -5037,6 +5312,7 @@ span.movelist__half {
 .chessboard__wrap,
 .chesssq,
 .goban,
+.hex__board,
 .c4__grid,
 .rev__grid,
 .chk__grid,
@@ -5049,6 +5325,7 @@ span.movelist__half {
 }
 
 .goban,
+.hex__board,
 .c4__grid,
 .rev__grid,
 .chk__grid,
@@ -5070,6 +5347,7 @@ span.movelist__half {
      it as well is two scrollers fighting over one finger. */
   .chess__side,
   .go__side,
+  .hex__side,
   .c4__side,
   .rev__side,
   .chk__side,

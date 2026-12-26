@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Board as ChessBoard } from "../games/chess/board";
 import { Goban } from "../games/go/goban";
+import { HexBoard } from "../games/hex/board";
 import { Grid as Connect4Grid } from "../games/connect4/grid";
 import { BackgammonBoard } from "../games/backgammon/board";
 import { CheckersGrid } from "../games/checkers/grid";
@@ -22,6 +23,7 @@ import {
   CONNECT4_PREVIEW,
   HANGMAN_PREVIEW,
   GO_PREVIEW,
+  HEX_PREVIEW,
   MINESWEEPER_PREVIEW,
   PICROSS_PREVIEW,
   REVERSI_PREVIEW,
@@ -72,6 +74,21 @@ export function GamePreview({ gameId }) {
           size={GO_PREVIEW.size}
           turn="b"
           last={GO_PREVIEW.last}
+          disabled
+        />
+      </Inert>
+    );
+  }
+
+  if (gameId === "hex") {
+    return (
+      <Inert>
+        <HexBoard
+          board={HEX_PREVIEW.board}
+          size={HEX_PREVIEW.size}
+          turn="r"
+          last={HEX_PREVIEW.last}
+          upright
           disabled
         />
       </Inert>

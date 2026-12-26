@@ -10,6 +10,7 @@ import Hangman from "../games/hangman/hangman";
 import Chess from "../games/chess/chess";
 import Connect4 from "../games/connect4/connect4";
 import Go from "../games/go/go";
+import Hex from "../games/hex/hex";
 import Reversi from "../games/reversi/reversi";
 import Checkers from "../games/checkers/checkers";
 import Minesweeper from "../games/minesweeper/minesweeper";
@@ -23,6 +24,7 @@ const SURFACES = {
   chess: Chess,
   connect4: Connect4,
   go: Go,
+  hex: Hex,
   reversi: Reversi,
   checkers: Checkers,
   minesweeper: Minesweeper,

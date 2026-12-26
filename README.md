@@ -1,6 +1,6 @@
 # BrainBox
 
-A portal for browser-based logic games — chess, Go, backgammon, checkers, Reversi,
+A portal for browser-based logic games — chess, Go, Hex, backgammon, checkers, Reversi,
 Connect Four, minesweeper, sudoku, PiCross and tic-tac-toe — built with
 [Next.js](https://nextjs.org/).
 
@@ -22,6 +22,7 @@ Games:
 - [x] **Codeword** — find a hidden word in six guesses, each letter coloured green, orange or grey
 - [x] **Hangman** — eight categories, three difficulties, six wrong letters
 - [x] **Go** — 9×9 to 19×19, against the machine, against the next chair, or online by room code
+- [x] **Hex** — any board from 5×5 to 19×19, with the swap rule, against the machine, against the next chair, or online by room code
 - [x] **Backgammon** — against the machine, against the next chair, or online by room code
 - [x] **Checkers** — against the machine, against the next chair, or online by room code
 - [x] **Reversi** — against the machine, against the next chair, or online by room code
@@ -37,6 +38,7 @@ Games:
 | `/play/chess`    | Chess, inside the play frame                                       |
 | `/play/connect4` | Connect Four, inside the play frame                                |
 | `/play/go`       | Go, inside the play frame                                          |
+| `/play/hex`      | Hex, inside the play frame                                         |
 | `/play/reversi`  | Reversi, inside the play frame                                     |
 | `/play/checkers` | Checkers, inside the play frame                                    |
 | `/play/minesweeper` | Minesweeper, inside the play frame                              |
@@ -90,6 +92,25 @@ and takes the one that wins most, on a time budget that grows with the board. It
 own eyes and passes when it has nothing left. It is a real opponent on 9×9 and an honest one
 above that. Not implemented: positional superko, and the search runs on the main thread rather
 than in a worker.
+
+## Hex
+
+Any size from 5×5 to 19×19, on a slider. Red joins one pair of edges, Green the other; a full
+board always holds exactly one such chain, so nobody ever draws. Rules in `lib/hex.js`.
+
+**The swap rule** is always on: after the opening stone the second player may take it instead of
+answering it. The colours stay with the players and the stone changes hands, mirrored across the
+board — the same game as trading chairs, without anybody having to change colour. Press the
+stone or the Swap key. The machine takes any opening away from the edges, and opens near an edge
+itself so there is nothing worth taking.
+
+A win dims the board and lights the shortest winning chain stone by stone from one edge to the
+other, and the result waits until it is done. On an upright phone the board stands on its end,
+which makes every cell about three-quarters wider.
+
+The opponent is Monte-Carlo tree search with all-moves-as-first counts, and its random games
+answer a stone pushed into a bridge. It runs on the main thread on a time budget that grows with
+the board, and is at its best at 11×11 and below.
 
 ## Backgammon
 
@@ -193,9 +214,9 @@ has many letters to land on, so Easy is 8+ letters and Hard is 3–5.
 
 ## Playing someone
 
-Seven of the twelve games take a second player: chess, go, backgammon, checkers, reversi,
-connect four and tic-tac-toe. Sudoku, PiCross, Codeword, Hangman and minesweeper are yours
-alone.
+Eight of the fourteen games take a second player: chess, go, hex, backgammon, checkers, reversi,
+connect four and tic-tac-toe. Sudoku, PiCross, Codeword, Hangman, Perceptle and minesweeper
+are yours alone.
 
 Open a private room from the board and you get a four-character code plus an invite link.
 A room holds up to eight people; the game seats two, so the rest watch. Everyone in a chair

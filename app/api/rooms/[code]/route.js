@@ -33,6 +33,7 @@ const ERRORS = {
   "turns-nothing": [409, "That square turns nothing over."],
   "must-continue": [409, "That piece has another jump to take."],
   empty: [400, "There is no piece on that square."],
+  "no-swap": [409, "Only the opening stone can be swapped, and only once."],
   "nothing-to-undo": [409, "Nothing has been moved this turn."],
   "hand-over": [409, "That hand is finished."],
   "already-drawn": [409, "You have already drawn."],

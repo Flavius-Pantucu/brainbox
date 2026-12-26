@@ -20,7 +20,7 @@ react-hook-form, modulo-x.
 ## Users
 
 Primary user: a person who wants a short, self-contained session of a classic logic game
-(chess, Go, backgammon, checkers, Reversi, Connect Four,
+(chess, Go, Hex, backgammon, checkers, Reversi, Connect Four,
 minesweeper, sudoku, PiCross, Codeword, Hangman, tic-tac-toe) in the browser, with no install and no lobby wait. They arrive
 on a break or in an idle moment, want to be inside a game within a few seconds, and want a
 reason to come back tomorrow.
@@ -83,6 +83,10 @@ Shipped and working today (product truth to preserve):
 - **Reversi** — `lib/reversi.js`: turning, forced passes, and a game that ends only when neither
   side can move. The opponent is alpha-beta over a corner-weighted table with a disc-count
   endgame. Online rooms on the same server.
+- **Hex** — `lib/hex.js`: any size from 5×5 to 19×19, the swap rule (the opening stone changes
+  hands, mirrored, so colours stay put), and no draws. The opponent is Monte-Carlo tree search on
+  a time budget. A win lights the shortest chain stone by stone before the verdict drops. Green
+  stones carry a pip, so the two sides never differ by colour alone. Online rooms on the same server.
 - **Go** — 9×9 / 13×13 / 19×19 in `lib/go.js`: liberties, capture, suicide, simple ko, area
   scoring with a dead-stone marking phase both players accept. The opponent is flat Monte-Carlo
   on a time budget. Online rooms carry the counting phase too.
@@ -105,7 +109,7 @@ Confirmed constraints (2026-09-08, amended 2026-09-09):
   localStorage board they always had, and a signed-in one reads and writes the same shape
   over `/api/board`. `lib/board.js` chooses per call and nothing above it knows which
   answered.
-- **Online rooms for tic-tac-toe, chess, Connect Four, Go, Reversi, checkers and backgammon**
+- **Online rooms for tic-tac-toe, chess, Connect Four, Go, Hex, Reversi, checkers and backgammon**
   (all seat two) (`lib/rooms.js`, `app/api/rooms/**`). Room state lives in Redis, or in
   Postgres when Redis is absent or unreachable (`lib/rooms-store.js`) — nothing is held in
   process memory, because a restart or a second replica would lose it.

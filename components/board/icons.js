@@ -75,6 +75,17 @@ export function GoMark({ size = 20, ...rest }) {
   );
 }
 
+export function HexMark({ size = 20, ...rest }) {
+  // Three cells that touch, two of them held by the same side.
+  return (
+    <svg {...base} width={size} height={size} {...rest}>
+      <path d="M7.5 4.2 11.8 6.7v5L7.5 14.2 3.2 11.7v-5L7.5 4.2Z" />
+      <path d="M16.2 4.2 20.5 6.7v5L16.2 14.2 11.8 11.7v-5L16.2 4.2Z" fill="currentColor" />
+      <path d="M11.8 11.7 16.2 14.2v5L11.8 21.7 7.5 19.2v-5L11.8 11.7Z" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function ReversiMark({ size = 20, ...rest }) {
   // A disc caught mid-turn: one face filled, one open, on a ruled board.
   return (
@@ -265,6 +276,7 @@ export const GAME_MARKS = {
   tictactoe: TicTacToeMark,
   connect4: Connect4Mark,
   go: GoMark,
+  hex: HexMark,
   reversi: ReversiMark,
   checkers: CheckersMark,
   minesweeper: MinesweeperMark,
