@@ -1,5 +1,7 @@
 import { Barlow_Semi_Condensed, IBM_Plex_Sans } from "next/font/google";
+import Link from "next/link";
 import "./globals.css";
+import { Analytics, AnalyticsSwitch } from "../components/board/analytics";
 import { Rail } from "../components/board/rail";
 import { Sidebar } from "../components/board/sidebar";
 
@@ -46,10 +48,16 @@ export default function RootLayout({ children }) {
           <footer className="foot">
             <div className="foot__inner">
               <span>BrainBox — logic games, one board</span>
-              <span>Everything here is kept in this browser</span>
+              <span className="foot__links">
+                <AnalyticsSwitch />
+                <Link href="/privacy" className="foot__link">
+                  Privacy
+                </Link>
+              </span>
             </div>
           </footer>
         </div>
+        <Analytics />
       </body>
     </html>
   );

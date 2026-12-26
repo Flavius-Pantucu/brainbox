@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>BrainBox</title>
+<script>
+  // Google's script runs in here, in a hidden frame, and not in the page. It
+  // reports the address it finds itself at, whatever it is configured to do, and
+  // the page's address can carry a room code or a player's name. This frame's
+  // address is only ever the cleaned one. See components/board/analytics.js.
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+
+  window.view = function (id, path, title) {
+    document.title = title;
+    // replaceState, because a pushState in a frame would add a step to Back.
+    // GA counts either as a new page view ("enhanced measurement").
+    history.replaceState(null, "", path);
+    if (window.dataLayer) return;
+
+    window.dataLayer = [];
+    gtag("consent", "default", {
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+      analytics_storage: "granted",
+    });
+    gtag("js", new Date());
+    gtag("config", id, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    var tag = document.createElement("script");
+    tag.async = true;
+    tag.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+    document.head.appendChild(tag);
+  };
+</script>

@@ -28,9 +28,11 @@ ARG DEPLOYMENT_ID
 # Inlined into the browser bundle, so each environment builds its own image.
 ARG NEXT_PUBLIC_APP_URL
 ARG NEXT_PUBLIC_SENTRY_DSN
+ARG NEXT_PUBLIC_GA_ID
 ENV DEPLOYMENT_ID=$DEPLOYMENT_ID \
     NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL \
-    NEXT_PUBLIC_SENTRY_DSN=$NEXT_PUBLIC_SENTRY_DSN
+    NEXT_PUBLIC_SENTRY_DSN=$NEXT_PUBLIC_SENTRY_DSN \
+    NEXT_PUBLIC_GA_ID=$NEXT_PUBLIC_GA_ID
 # copy-engine is the postinstall skipped above: Stockfish into public/.
 # The build never connects to anything; the secret does not reach the runtime image.
 RUN node scripts/copy-engine.js \
