@@ -138,7 +138,8 @@ export function AuthForm({ mode }) {
               </>
             ) : (
               <>
-                No account yet? <Link href="/sign-up">Open one</Link>.
+                No account yet? <Link href="/sign-up">Open one</Link>.{" "}
+                <Link href="/forgot-password">Forgot your password?</Link>
               </>
             )}
           </p>
