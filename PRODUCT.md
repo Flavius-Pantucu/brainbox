@@ -99,7 +99,7 @@ Shipped and working today (product truth to preserve):
 - `pages/api/health.js` is the only endpoint.
 
 Confirmed constraints (2026-09-08, amended 2026-09-09):
-- **There is a database, and accounts are optional.** Postgres on Neon, reached through
+- **There is a database, and accounts are optional.** Postgres, reached through
   Drizzle (`lib/db/**`), with Better Auth over email and password — no OAuth provider
   (`lib/auth.js`). Signing in is an upgrade, never a gate: a signed-out player keeps the
   localStorage board they always had, and a signed-in one reads and writes the same shape

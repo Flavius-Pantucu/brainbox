@@ -1,0 +1,17 @@
+# Never in the build context: secrets and local state. Next's standalone output
+# copies .env files into the image, so this line keeps credentials out of it.
+.env
+.env.*
+!.env.example
+.git
+.DS_Store
+node_modules
+.next
+*.tsbuildinfo
+
+# Not needed to build or run the app.
+*.md
+.github
+.impeccable
+Dockerfile
+.dockerignore

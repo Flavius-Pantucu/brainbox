@@ -1,0 +1,42 @@
+name: CI
+# feature branches -> accept (staging) -> main (production).
+on:
+  push:
+    branches: [accept, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # A newer push to a pull request supersedes its checks; deploying branches are never cancelled.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run check:lobby
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run build
+        env:
+          BETTER_AUTH_SECRET: build-time-placeholder-not-a-real-secret
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/build.yml
+    with:
+      environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    secrets: inherit
