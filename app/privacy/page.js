@@ -15,7 +15,7 @@ const PARTS = [
   ],
   [
     "Services we use",
-    "Resend delivers our emails, such as password resets. Traffic to this site passes through Cloudflare. Errors in the app are reported to our own server. We do not sell your data.",
+    "Resend delivers our emails, such as password resets. Traffic to this site passes through Cloudflare, which also checks the sign-up and password-reset forms for bots (Turnstile). Errors in the app are reported to our own server. We do not sell your data.",
   ],
   [
     "Analytics",

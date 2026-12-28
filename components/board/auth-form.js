@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Plate, ZoneLabel } from "./plate";
+import { useTurnstile } from "./turnstile";
 import { signIn, signUp } from "../../lib/auth-client";
 import { forgetSession, pushLocal } from "../../lib/store-remote";
 import { read } from "../../lib/store";
@@ -28,6 +29,7 @@ export function AuthForm({ mode }) {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [moved, setMoved] = useState(null);
+  const turnstile = useTurnstile(); // sign-up only
 
   const submit = async (event) => {
     event.preventDefault();
@@ -40,10 +42,16 @@ export function AuthForm({ mode }) {
     const local = read().sessions;
 
     const result = joining
-      ? await signUp.email({ email, password, name: name.trim() || email.split("@")[0] })
+      ? await signUp.email({
+          email,
+          password,
+          name: name.trim() || email.split("@")[0],
+          fetchOptions: { headers: turnstile.headers },
+        })
       : await signIn.email({ email, password });
 
     if (result?.error) {
+      turnstile.reset(); // a token works once
       setError(SAID[result.error.code] || result.error.message || "That did not work.");
       setBusy(false);
       return;
@@ -115,13 +123,15 @@ export function AuthForm({ mode }) {
             />
           </label>
 
+          {joining && turnstile.widget}
+
           {error && (
             <p className="auth__error" role="alert">
               {error}
             </p>
           )}
 
-          <button className="key" type="submit" disabled={busy}>
+          <button className="key" type="submit" disabled={busy || (joining && !turnstile.ready)}>
             {busy ? "One moment" : joining ? "Open it" : "Sign in"}
           </button>
 

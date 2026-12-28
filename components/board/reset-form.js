@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Plate, ZoneLabel } from "./plate";
+import { useTurnstile } from "./turnstile";
 import { authClient } from "../../lib/auth-client";
 import { forgetSession } from "../../lib/store-remote";
 
@@ -51,9 +52,16 @@ function useAsk(call) {
 
 export function ForgotForm() {
   const [email, setEmail] = useState("");
-  const { busy, error, done, submit } = useAsk(() =>
-    authClient.requestPasswordReset({ email, redirectTo: "/reset-password" })
-  );
+  const turnstile = useTurnstile();
+  const { busy, error, done, submit } = useAsk(async () => {
+    const result = await authClient.requestPasswordReset({
+      email,
+      redirectTo: "/reset-password",
+      fetchOptions: { headers: turnstile.headers },
+    });
+    if (result.error) turnstile.reset(); // a token works once
+    return result;
+  });
 
   return (
     <Frame label="Forgot your password">
@@ -83,12 +91,13 @@ export function ForgotForm() {
               spellCheck={false}
             />
           </label>
+          {turnstile.widget}
           {error && (
             <p className="auth__error" role="alert">
               {error}
             </p>
           )}
-          <button className="key" type="submit" disabled={busy}>
+          <button className="key" type="submit" disabled={busy || !turnstile.ready}>
             {busy ? "One moment" : "Send me a link"}
           </button>
           <p className="chalk chalk--tight auth__swap">
